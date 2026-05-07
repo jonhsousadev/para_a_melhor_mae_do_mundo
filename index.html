@@ -345,6 +345,91 @@
         animation: fadeInUp 0.8s ease both;
       }
 
+      /* ── Tela de abertura ── */
+      .intro-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: linear-gradient(135deg, #fdf0f5 0%, #fce4ec 40%, #f8bbd0 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        transition: opacity 0.6s ease, visibility 0.6s ease;
+      }
+
+      .intro-screen.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .intro-hint {
+        font-family: "Dancing Script", cursive;
+        font-size: 1.1rem;
+        color: #b06080;
+        opacity: 0.85;
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 0.6; transform: translateY(0); }
+        50% { opacity: 1; transform: translateY(-4px); }
+      }
+
+      /* Envelope SVG */
+      .envelope-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        padding: 0;
+        filter: drop-shadow(0 8px 24px rgba(194, 24, 91, 0.3));
+        transition: transform 0.2s;
+      }
+
+      .envelope-btn:active {
+        transform: scale(0.96);
+      }
+
+      .envelope-svg {
+        width: 220px;
+        height: auto;
+      }
+
+      /* Tampa do envelope (aba superior) */
+      .env-flap {
+        transform-origin: top center;
+        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .envelope-btn.opening .env-flap {
+        transform: rotateX(180deg);
+      }
+
+      /* Lacre */
+      .seal-circle {
+        transition: transform 0.3s ease, opacity 0.3s ease;
+      }
+
+      .envelope-btn.opening .seal-circle {
+        transform: scale(0);
+        opacity: 0;
+        transform-origin: center;
+      }
+
+      /* Carta saindo do envelope */
+      .env-letter {
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.3s, opacity 0.4s ease 0.3s;
+        transform-origin: bottom center;
+      }
+
+      .envelope-btn.opening .env-letter {
+        transform: translateY(-60px);
+        opacity: 0.7;
+      }
+
       /* Coração flutuante */
       .floating-hearts {
         position: fixed;
@@ -378,10 +463,40 @@
     </style>
   </head>
   <body>
+    <!-- Tela de abertura -->
+    <div class="intro-screen" id="introScreen">
+      <p class="intro-hint">Toque para abrir sua carta 💌</p>
+      <button class="envelope-btn" id="openBtn" aria-label="Abrir carta">
+        <svg class="envelope-svg" viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Corpo do envelope -->
+          <rect x="4" y="40" width="212" height="116" rx="10" fill="#fffef8" stroke="#e8a0b8" stroke-width="2"/>
+          <!-- Linhas diagonais internas (dobras) -->
+          <line x1="4" y1="156" x2="110" y2="96" stroke="#f0c0d0" stroke-width="1.5"/>
+          <line x1="216" y1="156" x2="110" y2="96" stroke="#f0c0d0" stroke-width="1.5"/>
+          <!-- Tampa (aba superior) - grupo para animar -->
+          <g class="env-flap">
+            <path d="M4 40 L110 100 L216 40 Q216 30 206 30 H14 Q4 30 4 40Z" fill="#fce4ec" stroke="#e8a0b8" stroke-width="2"/>
+          </g>
+          <!-- Carta saindo (pequeno retângulo atrás) -->
+          <g class="env-letter">
+            <rect x="55" y="10" width="110" height="75" rx="5" fill="#fffef8" stroke="#e8a0b8" stroke-width="1.5"/>
+            <line x1="72" y1="30" x2="148" y2="30" stroke="#f0c0d0" stroke-width="1.5"/>
+            <line x1="72" y1="42" x2="148" y2="42" stroke="#f0c0d0" stroke-width="1.5"/>
+            <line x1="72" y1="54" x2="130" y2="54" stroke="#f0c0d0" stroke-width="1.5"/>
+          </g>
+          <!-- Lacre central -->
+          <g class="seal-circle">
+            <circle cx="110" cy="98" r="22" fill="#c2185b" stroke="#fff" stroke-width="2"/>
+            <text x="110" y="105" text-anchor="middle" font-family="Great Vibes, cursive" font-size="22" fill="white">I</text>
+          </g>
+        </svg>
+      </button>
+    </div>
+
     <!-- Corações flutuantes -->
     <div class="floating-hearts" id="hearts"></div>
 
-    <div class="envelope-wrapper">
+    <div class="envelope-wrapper" id="mainContent" style="display:none">
       <div class="flowers-top">🌸 🌷 🌸</div>
 
       <div class="carta">
@@ -532,6 +647,19 @@
     </div>
 
     <script>
+      // --- Abertura do envelope ---
+      document.getElementById("openBtn").addEventListener("click", function () {
+        const btn = this;
+        btn.classList.add("opening");
+        setTimeout(() => {
+          document.getElementById("introScreen").classList.add("hidden");
+          const main = document.getElementById("mainContent");
+          main.style.display = "";
+          // força reflow para a animação fadeInUp funcionar
+          main.getBoundingClientRect();
+        }, 750);
+      });
+
       // --- Carrossel ---
       const track = document.getElementById("carouselTrack");
       const dots = document.querySelectorAll(".dot");
